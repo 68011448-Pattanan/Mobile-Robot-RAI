@@ -2,7 +2,7 @@
 
 ## Before students arrive
 
-Keep the Day 1 robot, pin layout, eight sensors, MCP3008 and PD line-following exercises. Each group needs its Uno robot, a data-capable USB cable, HC-05, motor driver, charged battery, Arduino IDE and a Windows computer with Docker Desktop/Python. Install Adafruit MCP3008 and BusIO before the session. Prepare the measured field and verify that your robot can physically track it using the instructor solution. Confirm wheel polarity, sensor ordering, line polarity, calibration, speed and turn timing on your actual hardware.
+Keep the Day 1 robot, pin layout, four IR sensors, MCP3008 and PD line-following exercises. Each group needs its Uno robot, a data-capable USB cable, HC-05, motor driver, charged battery, Arduino IDE and a Windows computer with Docker Desktop/Python. Install Adafruit MCP3008 and BusIO before the session. Prepare the measured field and verify that your robot can physically track it using the instructor solution. Confirm wheel polarity, sensor ordering, line polarity, calibration, speed and turn timing on your actual hardware.
 
 Start version 3 with `docker compose -p maze-robot-v3 up --build -d` and open localhost:3003. Distribute the blank `firmware/workshop_robot/workshop_robot.ino`; do not distribute the instructor answer initially. Keep one instructor-controlled result recorder for an unambiguous finish order. All groups must use the same field definition and initial heading.
 
@@ -10,16 +10,20 @@ Start version 3 with `docker compose -p maze-robot-v3 up --build -d` and open lo
 
 | Elapsed minutes | Duration | Topic and outcome |
 | --- | ---: | --- |
-| 0–15 | 15 | Day 1 review: identify wheel directions, eight sensor signals, error and PD correction. |
+| 0–15 | 15 | Day 1 review: identify wheel directions, four sensor signals, error and PD correction. |
 | 15–40 | 25 | Bluetooth: explain Arduino UART, HC-05 Classic SPP, outgoing COM port and host bridge; read telemetry and send GET_STATUS/STOP. |
 | 40–60 | 20 | LSRB: work through all branch combinations, dead ends and cascading path reduction; distinguish learned routes from arbitrary-maze shortest paths. |
-| 60–105 | 45 | Simulation: complete the motor values and LSRB in the `.ino`, compile, observe, debug and reach finish in learning and replay. |
+| 60–105 | 45 | Simulation: select sensor and motor pins, complete the motor values and LSRB, and fill the reduction blanks in the `.ino`, compile, observe, debug and reach finish in learning and replay. |
 | 105–120 | 15 | Transfer: export the passed sketch with path, install/select the Uno libraries/board and upload using USB. |
 | 120–170 | 50 | Physical implementation: validate wheel direction, calibrate sensors, connect Bluetooth and attempt the field. Instructor records successful finishes in order. |
 | 170–180 | 10 | Announce the winner and discuss physical differences, incorrect branch priority and motor signs. |
 | **Total** | **180** | |
 
-## Exercise 1 — motor values
+## Wiring trial
+
+Select the MCP3008 channel for each of the four sensors, from CH0 on the left to CH3 on the right. Select all six motor driver pins using the wiring scroll. The dropdowns edit constants in the marked C++ block, and the exported sketch reads those constants. Compile to see feedback for each connection.
+
+## Motor trial
 
 Load an edited `.ino` through **Load edited .ino**, or edit the marked block in Day 2 workshop. The Dashboard and Path analyzer simulations use this same loaded code. Switching tabs preserves it and the workshop result. **Reload saved .ino** replaces the loaded code with the version stored on disk; refreshing the page also loads that saved version. The blank starter has zero motor values, so it stays stationary until students complete them; the Dashboard explains unfinished exercises after a run starts.
 
@@ -27,11 +31,15 @@ Complete the `{left wheel, right wheel}` return values in `studentMotors()`. Pos
 
 Ask each group to explain which wheel moves forward/reverse for each turn before running the real robot. Inspect the simulation's actual motor values and trajectory, not only the green branch checks.
 
-## Exercise 2 — LSRB
+## LSRB trial
 
 Complete `studentChoose(left, straight, right)` using the available-branch booleans. L = left, F = straight/forward, R = right, B = return from a dead end. Check left first, then straight, then right, then back. Use integer expressions and `if`/`else`/`return` in the marked block. The same C++ functions are compiled by the app and called by the Arduino firmware. An unfinished function returns `?`, which cannot pass.
 
 Have students predict the path before observing the robot. The supplied tree should learn `LBLF`, reduce it to `FF`, and successfully replay that reduced route. The assessment checks all eight branch combinations and all motor speeds, then independently runs learning and replay with the shared simulator. Correct behavior in only one branch case is insufficient.
+
+## Path reduction trial
+
+Fill six blanks in `studentReduce`: the back-turn angle, the modulo for a full rotation, and the returned direction at 0/90/180/270 degrees. Reduce the last three instructions whenever their middle instruction is B, then repeat to catch cascading detours. The app checks all nine L/F/R combinations around B, even rules unused by the example field. A wrong rule changes replay; an unfinished rule stops it. All four trials and field confirmation are required for certification.
 
 ## Field definition
 
@@ -46,7 +54,7 @@ Coordinates below are in millimeters; the origin is the upper-left corner. The f
 | E | 400 | 430 | Second dead end |
 | F | 620 | 280 | Finish |
 
-Connect S–A, A–D, A–B, B–E and B–F. At F add the black **50 × 60 mm** finish rectangle centered at (620,280). Keep START/FINISH labels away from the robot's sensor path. Verify the printer has not scaled the artwork. The simulator detects proximity to the marked finish; the real sketch detects its broad sensor signature. Actual turn timing and sensor thresholds may need instructor tuning before class; changing scaffold code requires rebuilding its manifest with the maintenance tool/appropriate code update, not student editing.
+Connect S–A, A–D, A–B, B–E and B–F. At F add the black **50 × 60 mm** finish rectangle centered at (620,280). The golden ★ GOAL symbol sits below the patch. Keep START/GOAL labels away from the robot's sensor path. Verify the printer has not scaled the artwork. The simulator detects proximity to the marked finish; the real sketch detects its broad sensor signature. Actual turn timing and sensor thresholds may need instructor tuning before class; changing scaffold code requires rebuilding its manifest with the maintenance tool/appropriate code update, not student editing.
 
 If your existing field differs, replace `workshop/field.json` with its measured maze before class. The example is not an automatic reconstruction of an unseen physical field. The app reads this file for simulation and print output; the instructor confirms the physical match before certificates can be issued.
 

@@ -1,3 +1,7 @@
+# Version 3 four-sensor update
+
+The workshop firmware emits four SENSOR values (S0–S3, left to right), four NORM values, and eight CAL values (four minima, then four maxima). Line position is 0–3000 with center 1500. Calibration channel indices are 0–3. The preserved reference sketches use the historical eight-sensor contract; upload the passed workshop sketch for this app.
+
 # Serial protocol v1
 
 ASCII newline-terminated packets. USB115200, HC-05 data mode9600. Firmware command line length maximum79characters (excluding LF). It rejects overflow until the next newline. Only one active transport owns moving control; a second transport cannot take control while moving. The bridge sends all lines without modification.

@@ -1,3 +1,20 @@
+# Four-sensor wizard academy update — 2026-10-18
+
+- TypeScript check and production Next.js build pass.
+- **88 backend tests pass**, including individual pin failures, all nine student reduction rules, source protection, certificates, exports and field confirmation. Python subprocess output now explicitly uses UTF-8 on Windows.
+- All **12 student examples** match their expected native compile/simulation results. Correct code learns `LBLF`, reduces it to `FF`, and completes replay. Wrong pin assignments block motion; incorrect or unfinished reduction changes or stops replay and prevents certification.
+- The simulator regression passes with four ADC footprints, a 0–3000 position range centered at 1500, scan/replay, pause/resume, stop and cascading reduction.
+- Independent backend/mock serial-bridge integration passes, including four-channel telemetry, transfers/readback, discovery, recordings and reconnect.
+- Playwright browser QA exercises all ten pin selectors and six reduction blanks, verifies that they update the same C++ source, completes motors/LSRB, compiles, learns/replays, downloads a passed sketch, and confirms that subsequent pin/reduction edits invalidate export. It also checks the four dashboard sensor channels, star goal, and a 390 px mobile viewport without horizontal overflow. No physical finish was recorded.
+- Arduino CLI compiles the completed four-sensor sketch for Uno: **21,516 bytes flash, 1,078 bytes SRAM**. The exported `FF` replay version uses **21,548 bytes flash, 1,080 bytes SRAM**. No hardware was flashed.
+- Desktop, exercises and mobile screenshots are in `output/playwright/arcane-*.png`; the rerunnable browser flow is `output/playwright/arcane-workshop-qa.js`.
+
+The four assessed trials are now wiring, motor values, LSRB and fill-in-the-blank path reduction. The old eight-sensor complete/reference sketches remain historical reference. Use the current passed workshop sketch with this edition's four-value SENSOR/NORM and eight-value CAL packet contract. Physical sensor calibration, motor polarity and field behavior still need hardware verification.
+
+The original sibling folder is unchanged. The report below records the earlier version 3 baseline and its previous exercise coverage.
+
+---
+
 # Version 3 verification — 2026-10-13
 
 ## Passed checks

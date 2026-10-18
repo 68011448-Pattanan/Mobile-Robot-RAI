@@ -20,6 +20,8 @@ expected = {
     '06_missing_right_logic': (True, False, True, True, 'LBLF', 'FF'),
     '07_wrong_priority': (True, False, True, True, 'FF', 'FF'),
     '08_wrong_left_motor': (True, True, False, False, None, None),
+    '10_wrong_sensor_pin': (True, True, True, False, '', ''),
+    '11_wrong_reduction': (True, True, True, False, 'LBLF', 'RF'),
     '09_syntax_error': (False, None, None, None, None, None),
 }
 
@@ -52,11 +54,11 @@ for folder in sorted(p for p in root.iterdir() if p.is_dir()):
                    learningFinished=learning[-1]['state']['mode']=='PATH_READY',
                    replayFinished=bool(replay) and replay[-1]['state']['mode']=='PATH_READY',
                    raw=run['raw'], reduced=run['path'], reason=run['reason'])
-        row['eligibleWithFieldConfirmation'] = row['lsrbChecks'] and all(row['motorChecks'].values()) and row['learningFinished'] and row['replayFinished']
+        row['eligibleWithFieldConfirmation'] = row['lsrbChecks'] and all(profile['checks']['pins'].values()) and profile['checks']['reduction'] and all(row['motorChecks'].values()) and row['learningFinished'] and row['replayFinished']
         actual = (row['compiled'], row['lsrbChecks'], all(row['motorChecks'].values()), row['learningFinished'] and row['replayFinished'], row['raw'], row['reduced'])
         assert all(w is None or a==w for a,w in zip(actual,want)), (folder.name,actual,want)
     rows.append(row)
     print(folder.name+': '+('compile error (intentional)' if not row['compiled'] else row['reason']), flush=True)
 
 (root/'verification.json').write_text(json.dumps(rows,indent=2)+'\n', encoding='utf-8')
-print('PASS: all 10 examples produce their expected compiler and simulation outcomes.')
+print('PASS: all 12 examples produce their expected compiler and simulation outcomes.')

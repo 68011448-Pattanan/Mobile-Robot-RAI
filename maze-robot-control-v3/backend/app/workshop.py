@@ -25,6 +25,9 @@ certificates = {}
 cache = {}
 compile_lock = asyncio.Lock()
 result_lock = asyncio.Lock()
+PIN_ASSIGNMENTS = dict(IR_LEFT=0, IR_CENTER_LEFT=1, IR_CENTER_RIGHT=2, IR_RIGHT=3,
+                       LEFT_PWM=5, LEFT_IN_A=2, LEFT_IN_B=3, RIGHT_PWM=6, RIGHT_IN_A=4, RIGHT_IN_B=7)
+REDUCTIONS = dict(LBL='F', LBF='R', LBR='B', FBL='R', FBF='B', FBR='L', RBL='B', RBF='L', RBR='F')
 
 
 def digest(value):
@@ -59,7 +62,8 @@ def exercise(source):
     if re.sub(r'\s+', '', clean) != ''.join(tokens):
         raise ValueError('Use integer motor expressions and if/else/return logic in the exercise block.')
     allowed = {'MotorPair', 'studentMotors', 'studentChoose', 'movement', 'speed', 'left', 'straight', 'right',
-               'int', 'char', 'bool', 'if', 'else', 'return', 'true', 'false', 'const'}
+               'studentReduce', 'first', 'last', 'firstAngle', 'lastAngle', 'backAngle', 'fullTurn', 'net',
+               'int', 'char', 'bool', 'if', 'else', 'return', 'true', 'false', 'const', *PIN_ASSIGNMENTS}
     if any(t[0].isalpha() and t not in allowed for t in tokens):
         raise ValueError('The workshop subset supports the supplied names, integer expressions and if/else/return; no extra functions or libraries.')
     return code, source[:first].count('\n') + 1
@@ -80,6 +84,12 @@ struct MotorPair { int left; int right; };
 '''+f'#line {line} "workshop_robot.ino"\n'+code+'''
 #line 1 "workshop_runner.cpp"
 int main() {
+  std::cout << "P " << IR_LEFT << " " << IR_CENTER_LEFT << " " << IR_CENTER_RIGHT << " " << IR_RIGHT
+            << " " << LEFT_PWM << " " << LEFT_IN_A << " " << LEFT_IN_B
+            << " " << RIGHT_PWM << " " << RIGHT_IN_A << " " << RIGHT_IN_B << "\\n";
+  for (char first : {'L','F','R'})
+    for (char last : {'L','F','R'})
+      std::cout << "R " << first << 'B' << last << " " << studentReduce(first, last) << "\\n";
   for (int mask=0; mask<8; ++mask)
     std::cout << "C " << mask << " " << studentChoose(mask&4, mask&2, mask&1) << "\\n";
   for (int speed=1; speed<=100; ++speed)
@@ -95,10 +105,10 @@ int main() {
             exe = Path(temp) / ('exercise.exe' if os.name == 'nt' else 'exercise')
             cpp.write_text(runner, encoding='utf-8')
             built = subprocess.run([compiler, '-std=c++17', '-O0', '-Wall', '-Wextra', '-Werror=return-type',
-                                    str(cpp), '-o', str(exe)], capture_output=True, text=True, timeout=15)
+                                    str(cpp), '-o', str(exe)], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=15)
             if built.returncode:
                 raise ValueError(built.stderr[-6000:])
-            ran = subprocess.run([str(exe)], capture_output=True, text=True, timeout=2)
+            ran = subprocess.run([str(exe)], capture_output=True, text=True, encoding='utf-8', timeout=2)
             if ran.returncode:
                 raise ValueError('The student functions failed while running. Check their return values.')
     except subprocess.TimeoutExpired:
@@ -106,11 +116,16 @@ int main() {
     choices = ['?'] * 8
     motors = {turn: [[0, 0] for _ in range(101)] for turn in 'FLRB'}
     rows = ran.stdout.splitlines()
-    if len(rows) != 408:
+    if len(rows) != 418:
         raise ValueError('Student functions did not produce the expected outputs.')
+    pins, reductions = {}, {}
     for row in rows:
         fields = row.split()
-        if fields[0] == 'C':
+        if fields[0] == 'P':
+            pins = dict(zip(PIN_ASSIGNMENTS, map(int, fields[1:])))
+        elif fields[0] == 'R':
+            reductions[fields[1]] = fields[2]
+        elif fields[0] == 'C':
             choices[int(fields[1])] = fields[2]
         else:
             turn, speed, left, right = fields[1], *map(int, fields[2:])
@@ -121,8 +136,10 @@ int main() {
     directions = {'F': (1, 1), 'L': (-1, 1), 'R': (1, -1), 'B': (1, -1)}
     motor_checks = {t: all(motors[t][s] == [a*s, b*s] for s in range(1, 101))
                     for t, (a, b) in directions.items()}
-    result = {'sourceHash': key, 'choices': choices, 'motors': motors,
-              'checks': {'lsrb': choices == expected, 'motors': motor_checks},
+    result = {'sourceHash': key, 'choices': choices, 'motors': motors, 'pins': pins, 'reductions': reductions,
+              'checks': {'lsrb': choices == expected, 'motors': motor_checks,
+                         'pins': {name: pins.get(name) == pin for name, pin in PIN_ASSIGNMENTS.items()},
+                         'reduction': reductions == REDUCTIONS},
               'diagnostics': built.stderr.strip()}
     if len(cache) >= 64:
         cache.pop(next(iter(cache)))
@@ -136,7 +153,7 @@ def simulate(profile, maze):
         raise ValueError('Node.js unavailable. Start version 3 with Docker Compose.')
     try:
         ran = subprocess.run([node, str(ASSETS / 'run-simulation.cjs')], input=json.dumps({'profile': profile, 'maze': maze}),
-                             capture_output=True, text=True, timeout=20)
+                             capture_output=True, text=True, encoding='utf-8', timeout=20)
     except subprocess.TimeoutExpired:
         raise ValueError('Simulation exceeded its time limit.')
     if ran.returncode:
@@ -157,7 +174,7 @@ def field_svg(maze):
 <rect width="100%" height="100%" fill="white"/>{''.join(lines)}
 <rect x="{finish['x']-25/scale}" y="{finish['y']-30/scale}" width="{50/scale}" height="{60/scale}" fill="black"/>
 <text x="{start['x']-25/scale}" y="{start['y']+45/scale}" font-size="{10/scale}">START</text>
-<text x="{finish['x']-25/scale}" y="{finish['y']+45/scale}" font-size="{10/scale}">FINISH</text>
+<text x="{finish['x']-25/scale}" y="{finish['y']+45/scale}" font-size="{10/scale}">★ GOAL</text>
 </svg>'''
 
 
@@ -217,14 +234,22 @@ def create_router(upload_path, path_body, state_getter):
                 profile = await asyncio.to_thread(compile_sketch, body.source)
                 maze = maze_now()
                 result = await asyncio.to_thread(simulate, profile, maze)
-            passed = result['passed'] and profile['checks']['lsrb'] and all(profile['checks']['motors'].values()) and body.fieldConfirmed
+            checks = profile['checks']
+            passed = result['passed'] and checks['lsrb'] and all(checks['motors'].values()) and all(checks['pins'].values()) and checks['reduction'] and body.fieldConfirmed
             token = uuid.uuid4().hex if passed else None
             if token:
                 if len(certificates) >= 100:
                     certificates.pop(next(iter(certificates)))
                 certificates[token] = {'source': normalize_source(body.source), 'sourceHash': profile['sourceHash'], 'mazeHash': digest(maze),
                                        'path': result['path'], 'time': time.time()}
-            return {**result, 'passed': passed, 'certificate': token, 'profile': profile,
+            missing = []
+            if not all(checks['pins'].values()): missing.append('sensor / motor pin assignments')
+            if not checks['reduction']: missing.append('path reduction blanks')
+            if not checks['lsrb']: missing.append('LSRB priority')
+            if not all(checks['motors'].values()): missing.append('motor values')
+            if not body.fieldConfirmed: missing.append('instructor field confirmation')
+            reason = 'Complete: ' + ', '.join(missing) + '.' if missing else result['reason']
+            return {**result, 'reason': reason, 'passed': passed, 'certificate': token, 'profile': profile,
                     'fieldConfirmed': body.fieldConfirmed, 'mazeHash': digest(maze)}
         except ValueError as error:
             raise HTTPException(400, str(error))

@@ -10,9 +10,11 @@ def test_invalid(path):
 def test_metadata(): assert validate_path('# Saved route\nL F R B\n')=='LFRB'
 def test_cascade(): assert optimize('LBLBL')[0]=='R'
 def test_parser():
-    s=parse_packet('SENSOR,100,200,300,400,500,600,700,800',empty_state()); assert s['sensors'][7]==800
-    s=parse_packet('CTRL,3501,1,0.1,0,0.2,0.3,30,29,0.01,0,0.08,100',s); assert s['position']==3501
-@pytest.mark.parametrize('packet',['SENSOR,1,2','SENSOR,nan,0,0,0,0,0,0,0','SENSOR,1024,0,0,0,0,0,0,0','PATH_RAW,LX','STATUS,BAD,1','WHAT,3'])
+    s=parse_packet('SENSOR,100,200,300,800',empty_state()); assert s['sensors'][3]==800
+    s=parse_packet('NORM,0,500,1000,0',s); assert s['normalized']==[0,500,1000,0]
+    s=parse_packet('CAL,100,100,100,100,800,800,800,800',s); assert len(s['minimum'])==len(s['maximum'])==4
+    s=parse_packet('CTRL,1501,1,0.1,0,0.2,0.3,30,29,0.01,0,0.08,100',s); assert s['position']==1501
+@pytest.mark.parametrize('packet',['SENSOR,1,2','SENSOR,nan,0,0,0','SENSOR,1024,0,0,0','SENSOR,0,0,0,0,0,0,0,0','NORM,0,0,1001,0','CAL,100,800','PATH_RAW,LX','STATUS,BAD,1','WHAT,3'])
 def test_malformed(packet):
     with pytest.raises((ValueError,TypeError)):parse_packet(packet,empty_state())
 def test_config():

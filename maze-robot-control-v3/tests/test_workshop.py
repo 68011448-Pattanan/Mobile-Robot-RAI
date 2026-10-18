@@ -39,14 +39,19 @@ def test_native_compilation_and_simulation():
     starter = w.compile_sketch(blank())
     assert not starter['checks']['lsrb']
     assert not any(starter['checks']['motors'].values())
+    assert not any(starter['checks']['pins'].values())
+    assert not starter['checks']['reduction']
     correct = w.compile_sketch(completed())
     assert correct['checks']['lsrb'] and all(correct['checks']['motors'].values())
+    assert all(correct['checks']['pins'].values()) and correct['checks']['reduction']
+    assert correct['reductions'] == w.REDUCTIONS
     maze = json.loads((w.ASSETS / 'field.json').read_text(encoding='utf-8'))
     run = w.simulate(correct, maze)
     assert run['passed']
     assert run['raw'] == 'LBLF' and run['path'] == 'FF'
     assert {f['stage'] for f in run['frames']} == {'Learning', 'Replay'}
     assert any(f['state']['leftMotor'] < 0 for f in run['frames'])
+    assert all(len(f['state']['sensors']) == len(f['state']['normalized']) == 4 for f in run['frames'])
     wrong_order = completed().replace("if (left) return 'L';\n  if (straight) return 'F';", "if (straight) return 'F';\n  if (left) return 'L';")
     wrong = w.compile_sketch(wrong_order)
     assert not wrong['checks']['lsrb']
@@ -60,6 +65,29 @@ def test_native_compilation_and_simulation():
         w.compile_sketch(completed().replace('return {-speed, speed};', 'return {speed*2, speed};'))
     with pytest.raises(ValueError, match='workshop_robot.ino'):
         w.compile_sketch(completed().replace("return 'L';", "return 'L'"))
+
+
+@pytest.mark.parametrize('name,pin', list(w.PIN_ASSIGNMENTS.items()))
+def test_each_pin_is_checked(name, pin):
+    source = completed().replace(f'const int {name} = {pin};', f'const int {name} = -1;')
+    profile = w.compile_sketch(source)
+    assert not profile['checks']['pins'][name]
+    maze = json.loads((w.ASSETS / 'field.json').read_text(encoding='utf-8'))
+    run = w.simulate(profile, maze)
+    assert not run['passed'] and run['frames'][0]['state']['mode'] == 'ERROR'
+
+
+def test_student_reduction_controls_replay():
+    maze = json.loads((w.ASSETS / 'field.json').read_text(encoding='utf-8'))
+    # LBL is actually used by the supplied field. A wrong student answer must
+    # change the route, rather than silently use the reference optimizer.
+    source = completed().replace("if (net == 0) return 'F';", "if (net == 0) return 'R';")
+    wrong = w.compile_sketch(source)
+    assert not wrong['checks']['reduction']
+    run = w.simulate(wrong, maze)
+    assert run['path'] == 'RF' and not run['passed']
+    unfinished = completed().replace("if (net == 0) return 'F';", "if (net == 0) return '?';")
+    assert not w.simulate(w.compile_sketch(unfinished), maze)['passed']
 
 
 @pytest.mark.parametrize('newline,bom', [('\r\n', ''), ('\r\n', '\ufeff'), ('\r', ''), ('\n', '\ufeff')])
@@ -89,6 +117,12 @@ def test_certificate_export_transfer_and_winner(monkeypatch):
             assert client.post('/workshop/export', json={'certificate': 'invented'}).status_code == 409
             denied = client.post('/workshop/simulate', json={'source': completed(), 'fieldConfirmed': False}).json()
             assert not denied['passed'] and denied['certificate'] is None
+            # An unused wrong rule still prevents certification, even if the
+            # example field's learning and replay happen to succeed.
+            wrong_rule = completed().replace("if (net == 90) return 'R';", "if (net == 90) return 'F';")
+            denied = client.post('/workshop/simulate', json={'source': wrong_rule, 'fieldConfirmed': True}).json()
+            assert not denied['passed'] and denied['certificate'] is None
+            assert 'path reduction' in denied['reason']
             uploaded = '\ufeff' + completed().replace('\n', '\r\n')
             compiled = client.post('/workshop/compile', json={'source': uploaded})
             assert compiled.status_code == 200

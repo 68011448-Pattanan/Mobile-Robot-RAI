@@ -13,7 +13,7 @@
     "replayFinished": true,
     "raw": "LBLF",
     "reduced": "FF",
-    "reason": "Learning and reduced-path replay reached the finish.",
+    "reason": "Complete: instructor field confirmation.",
     "eligibleWithFieldConfirmation": true
   },
   {
@@ -30,7 +30,7 @@
     "replayFinished": false,
     "raw": "",
     "reduced": "",
-    "reason": "600 second simulation limit",
+    "reason": "Complete: sensor / motor pin assignments, path reduction blanks, LSRB priority, motor values, instructor field confirmation.",
     "eligibleWithFieldConfirmation": false
   },
   {
@@ -47,7 +47,7 @@
     "replayFinished": false,
     "raw": "",
     "reduced": "",
-    "reason": "Student LSRB function must return L, F, R or B",
+    "reason": "Complete: path reduction blanks, LSRB priority, instructor field confirmation.",
     "eligibleWithFieldConfirmation": false
   },
   {
@@ -64,7 +64,7 @@
     "replayFinished": false,
     "raw": "",
     "reduced": "",
-    "reason": "600 second simulation limit",
+    "reason": "Complete: sensor / motor pin assignments, motor values, instructor field confirmation.",
     "eligibleWithFieldConfirmation": false
   },
   {
@@ -81,7 +81,7 @@
     "replayFinished": false,
     "raw": "L",
     "reduced": "",
-    "reason": "Turn timeout: check student motor directions",
+    "reason": "Complete: motor values, instructor field confirmation.",
     "eligibleWithFieldConfirmation": false
   },
   {
@@ -98,7 +98,7 @@
     "replayFinished": false,
     "raw": "L",
     "reduced": "",
-    "reason": "Student LSRB function must return L, F, R or B",
+    "reason": "Complete: LSRB priority, instructor field confirmation.",
     "eligibleWithFieldConfirmation": false
   },
   {
@@ -115,7 +115,7 @@
     "replayFinished": true,
     "raw": "LBLF",
     "reduced": "FF",
-    "reason": "Learning and reduced-path replay reached the finish.",
+    "reason": "Complete: LSRB priority, instructor field confirmation.",
     "eligibleWithFieldConfirmation": false
   },
   {
@@ -132,7 +132,7 @@
     "replayFinished": true,
     "raw": "FF",
     "reduced": "FF",
-    "reason": "Learning and reduced-path replay reached the finish.",
+    "reason": "Complete: LSRB priority, instructor field confirmation.",
     "eligibleWithFieldConfirmation": false
   },
   {
@@ -149,12 +149,46 @@
     "replayFinished": false,
     "raw": "L",
     "reduced": "",
-    "reason": "Turn timeout: check student motor directions",
+    "reason": "Complete: motor values, instructor field confirmation.",
     "eligibleWithFieldConfirmation": false
   },
   {
     "case": "09_syntax_error",
     "compiled": false,
-    "diagnostic": "workshop_robot.ino: In function \u2018char studentChoose(bool, bool, bool)\u2019:\nworkshop_robot.ino:26:23: error: expected \u2018;\u2019 before \u2018if\u2019\n"
+    "diagnostic": "workshop_robot.ino:37:23: error: expected ';' after return statement\n   37 |   if (left) return 'L' // TODO finish the statement with a semicolon\n      |                       ^\n      |                       ;\nworkshop_robot.ino:36:36: warning: unused parameter 'straight' [-Wunused-parameter]\n   36 | char studentChoose(bool left, bool straight, bool right) {\n      |                                    ^\n1 warning and 1 error generated.\n"
+  },
+  {
+    "case": "10_wrong_sensor_pin",
+    "compiled": true,
+    "lsrbChecks": true,
+    "motorChecks": {
+      "F": true,
+      "L": true,
+      "R": true,
+      "B": true
+    },
+    "learningFinished": false,
+    "replayFinished": false,
+    "raw": "",
+    "reduced": "",
+    "reason": "Complete: sensor / motor pin assignments, instructor field confirmation.",
+    "eligibleWithFieldConfirmation": false
+  },
+  {
+    "case": "11_wrong_reduction",
+    "compiled": true,
+    "lsrbChecks": true,
+    "motorChecks": {
+      "F": true,
+      "L": true,
+      "R": true,
+      "B": true
+    },
+    "learningFinished": true,
+    "replayFinished": false,
+    "raw": "LBLF",
+    "reduced": "RF",
+    "reason": "Complete: path reduction blanks, instructor field confirmation.",
+    "eligibleWithFieldConfirmation": false
   }
 ]

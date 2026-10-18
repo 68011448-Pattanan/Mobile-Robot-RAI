@@ -1,4 +1,4 @@
-"""Shared path and telemetry contract. Percent motor commands, 0..7000 line position."""
+"""Shared path and telemetry contract. Percent motor commands, 0..3000 line position."""
 import math
 ANGLES = {'L': -90, 'F': 0, 'R': 90, 'B': 180}
 
@@ -22,7 +22,7 @@ def optimize(path):
 def checksum(path): return sum(ord(c) for c in path) % 65536
 
 def empty_state():
-    return dict(mode='IDLE',sensors=[100]*8,normalized=[0]*8,position=3500,error=0,kp=.01,ki=0,kd=.08,p=0,i=0,d=0,correction=0,leftMotor=0,rightMotor=0,rawPath='',optimizedPath='',pathIndex=0,lastIntersection='',runtime=0,threshold=450,minimum=[100]*8,maximum=[800]*8,telemetryHz=5,controller='PD',background=0)
+    return dict(mode='IDLE',sensors=[100]*4,normalized=[0]*4,position=1500,error=0,kp=.01,ki=0,kd=.08,p=0,i=0,d=0,correction=0,leftMotor=0,rightMotor=0,rawPath='',optimizedPath='',pathIndex=0,lastIntersection='',runtime=0,threshold=450,minimum=[100]*4,maximum=[800]*4,telemetryHz=5,controller='PD',background=0)
 
 def parse_packet(line, state):
     parts=line.strip().split(','); kind=parts[0]; vals=parts[1:]
@@ -33,11 +33,11 @@ def parse_packet(line, state):
         if not all(math.isfinite(x) for x in v): raise ValueError('Nonfinite telemetry')
         return v
     if kind=='SENSOR':
-        v=numbers(8)
+        v=numbers(4)
         if any(x<0 or x>1023 for x in v): raise ValueError('ADC out of range')
         s['sensors']=v
     elif kind=='NORM':
-        v=numbers(8)
+        v=numbers(4)
         if any(x<0 or x>1000 for x in v): raise ValueError('Normalized out of range')
         s['normalized']=v
     elif kind=='CTRL':
@@ -52,7 +52,7 @@ def parse_packet(line, state):
         if p is None or len(p)>100 or any(c not in ANGLES for c in p): raise ValueError('Invalid path packet')
         s['rawPath' if kind=='PATH_RAW' else 'optimizedPath']=p
     elif kind=='CAL':
-        v=numbers(16); s['minimum']=v[:8]; s['maximum']=v[8:]
+        v=numbers(8); s['minimum']=v[:4]; s['maximum']=v[4:]
     elif kind=='CONFIG':
         v=numbers(5); mode=int(v[0])
         if mode not in range(4): raise ValueError('Invalid controller mode')

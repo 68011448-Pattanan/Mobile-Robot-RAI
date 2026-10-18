@@ -8,12 +8,26 @@
 
 // Version 3 Day 2 student sketch. Edit ONLY the marked exercise block.
 // Positive motor command = wheel forward; negative = reverse; range -100..100.
-// Six of eight learning modules are supplied (75% by module coverage).
+// Four IR sensors, left to right, connect to MCP3008 channels CH0..CH3.
 struct MotorPair { int left; int right; };
 MotorPair studentMotors(char movement, int speed);
 char studentChoose(bool left, bool straight, bool right);
+char studentReduce(char first, char last);
 
 // BEGIN STUDENT EXERCISES
+// Wiring quest: replace -1 using the wiring reference in the app.
+// IR values are MCP3008 channel numbers; motor values are Uno digital pins.
+const int IR_LEFT = -1;
+const int IR_CENTER_LEFT = -1;
+const int IR_CENTER_RIGHT = -1;
+const int IR_RIGHT = -1;
+const int LEFT_PWM = -1;
+const int LEFT_IN_A = -1;
+const int LEFT_IN_B = -1;
+const int RIGHT_PWM = -1;
+const int RIGHT_IN_A = -1;
+const int RIGHT_IN_B = -1;
+
 // Exercise 1: replace the two motor values for each movement.
 // F: forward; L: left pivot; R: right pivot; B: clockwise U-turn.
 // Use speed and -speed. The return value is {left wheel, right wheel}.
@@ -31,6 +45,20 @@ char studentChoose(bool left, bool straight, bool right) {
   // TODO LSRB: inspect available branches in the correct order.
   return '?';
 }
+
+// Exercise 3: fill the blanks for first -> B -> last.
+// Turn angles: L=270, F=0, R=90; B=180. Wrap the sum modulo 360.
+char studentReduce(char first, char last) {
+  const int firstAngle = first == 'L' ? 270 : first == 'R' ? 90 : 0;
+  const int lastAngle = last == 'L' ? 270 : last == 'R' ? 90 : 0;
+  const int backAngle = 0; // BLANK_BACK_ANGLE
+  const int fullTurn = 1; // BLANK_FULL_TURN
+  const int net = (firstAngle + backAngle + lastAngle) % fullTurn;
+  if (net == 0) return '?'; // BLANK_TURN_0
+  if (net == 90) return '?'; // BLANK_TURN_90
+  if (net == 180) return '?'; // BLANK_TURN_180
+  return '?'; // BLANK_TURN_270
+}
 // END STUDENT EXERCISES
 
 // Filled automatically by Export passed Arduino sketch. Motors stay stopped
@@ -42,13 +70,9 @@ void workshopDrive(char movement, int speed);
 Adafruit_MCP3008 adc;
 SoftwareSerial bluetooth(9, 10); // RX, TX: motor and software SPI pins preserved
 #define MAX_PATH 100
-const uint8_t PWM1 = 5,
-  INA1 = 2,
-  INB1 = 3,
-  PWM2 = 6,
-  INA2 = 4,
-  INB2 = 7,
-  BUTTON = 8;
+const uint8_t PWM1 = LEFT_PWM, INA1 = LEFT_IN_A, INB1 = LEFT_IN_B,
+  PWM2 = RIGHT_PWM, INA2 = RIGHT_IN_A, INB2 = RIGHT_IN_B, BUTTON = 8;
+const int SENSOR_CHANNELS[4] = {IR_LEFT, IR_CENTER_LEFT, IR_CENTER_RIGHT, IR_RIGHT};
 enum State {
   IDLE,
   CALIBRATION,
@@ -71,27 +95,9 @@ char rawPath[101] = {
   0
 };
 uint8_t rawLength = 0, shortLength = 0, pathIndex = 0, pendingLength = 0, expectedLength = 0;
-uint16_t low[8] = {
-  100,
-  100,
-  100,
-  100,
-  100,
-  100,
-  100,
-  100
-}, high[8] = {
-  800,
-  800,
-  800,
-  800,
-  800,
-  800,
-  800,
-  800
-};
-uint16_t raw[8], norm[8];
-int position = 3500, lastPosition = 0, error = 0, lastError = 0, leftMotor = 0, rightMotor = 0, threshold = 450, baseSpeed = 30;
+uint16_t low[4] = {100,100,100,100}, high[4] = {800,800,800,800};
+uint16_t raw[4], norm[4];
+int position = 1500, lastPosition = 0, error = 0, lastError = 0, leftMotor = 0, rightMotor = 0, threshold = 450, baseSpeed = 30;
 float kp = .01, ki = 0, kd = .08, integral = 0, pTerm = 0, iTerm = 0, dTerm = 0, correction = 0;
 uint16_t statusSequence = 0;
 uint8_t controller = 2, background = 0, hz = 5, telemetryPart = 0;
@@ -210,9 +216,12 @@ void optimize() {
   for (uint8_t i = 0; i < rawLength; i++) {
     shortPath[shortLength++] = rawPath[i];
     while (shortLength >= 3 && shortPath[shortLength - 2] == 'B' && shortPath[shortLength - 3] != 'B' && shortPath[shortLength - 1] != 'B') {
-      int a = (angle(shortPath[shortLength - 3]) + 180 + angle(shortPath[shortLength - 1])) % 360;
+      char reduced = studentReduce(shortPath[shortLength - 3], shortPath[shortLength - 1]);
+      if (reduced != 'L' && reduced != 'F' && reduced != 'R' && reduced != 'B') {
+        stop(ERROR); event(F("STUDENT_REDUCTION_INCOMPLETE")); return;
+      }
       shortLength -= 3;
-      shortPath[shortLength++] = a == 0 ? 'F' : a == 90 ? 'R' : a == 180 ? 'B' : 'L';
+      shortPath[shortLength++] = reduced;
     }
   }
   shortPath[shortLength] = 0;
@@ -221,8 +230,8 @@ void Read() {
   unsigned long weighted = 0;
   unsigned int sum = 0;
   bool onLine = false;
-  for (uint8_t i = 0; i < 8; i++) {
-    raw[i] = adc.readADC(i);
+  for (uint8_t i = 0; i < 4; i++) {
+    raw[i] = adc.readADC(SENSOR_CHANNELS[i]);
     norm[i] = constrain(((long) raw[i] - low[i]) * 1000 / max(1, (int) high[i] - (int) low[i]), 0, 1000);
     if (background) norm[i] = 1000 - norm[i];
     if (norm[i] > 200) onLine = true;
@@ -231,9 +240,9 @@ void Read() {
       sum += norm[i];
     }
   }
-  position = onLine ? (int)(weighted / sum) : (lastPosition < 3500 ? 0 : 7000);
+  position = onLine ? (int)(weighted / sum) : (lastPosition < 1500 ? 0 : 3000);
   if (onLine) lastPosition = position;
-  error = position - 3500;
+  error = position - 1500;
 }
 bool b(uint8_t i) {
   return background ? raw[i] < threshold : raw[i] > threshold;
@@ -282,6 +291,7 @@ void addDecision(char dir, uint16_t advance) {
 }
 void finish() {
   optimize();
+  if (state == ERROR) return;
   stop(PATH_READY);
   event(F("FINISH"));
   paths();
@@ -289,7 +299,7 @@ void finish() {
 void robotTick() {
   unsigned long now = millis();
   if (state == CALIBRATION) {
-    for (uint8_t i = 0; i < 8; i++) {
+    for (uint8_t i = 0; i < 4; i++) {
       low[i] = min(low[i], raw[i]);
       high[i] = max(high[i], raw[i]);
     }
@@ -307,12 +317,12 @@ void robotTick() {
     workshopDrive('F', baseSpeed);
     if (now - phaseStart < advanceMs) return;
     // A broad finish marker is supplied on the printable physical field.
-    if (b(1) && b(2) && b(5) && b(6)) {
+    if (b(0) && b(1) && b(2) && b(3)) {
       if (state == SCAN) finish();
       else { stop(PATH_READY); event(F("FINISH")); }
       return;
     }
-    addDecision(studentChoose(workshopLeft, b(2) || b(3) || b(4) || b(5), workshopRight), 0);
+    addDecision(studentChoose(workshopLeft, b(1) || b(2), workshopRight), 0);
     return;
   }
   if (phase == 2) {
@@ -328,7 +338,7 @@ void robotTick() {
       event(F("TURN_TIMEOUT"));
       return;
     }
-    if (now - phaseStart >= 50 && norm[turn == 'L' ? 0 : 7] >= 100) {
+    if (now - phaseStart >= 50 && norm[turn == 'L' ? 0 : 3] >= 100) {
       phase = 4;
       phaseStart = now;
     }
@@ -344,13 +354,13 @@ void robotTick() {
   }
   if (phase == 5) {
     Pid();
-    if (now - phaseStart > 120 && !((b(0) && b(1)) || (b(6) && b(7)))) {
+    if (now - phaseStart > 120 && !(b(0) || b(3))) {
       phase = 0;
       junctionLatched = false;
     }
     return;
   }
-  bool junction = (b(0) && b(1)) || (b(6) && b(7));
+  bool junction = b(0) || b(3);
   if (junction && !junctionLatched) {
     junctionLatched = true;
     if (state == RUN_PATH) {
@@ -363,14 +373,14 @@ void robotTick() {
       addDecision(c, c == 'F' ? 50 : c == 'B' ? 100 : 30);
       return;
     }
-    workshopLeft = b(0) && b(1);
-    workshopRight = b(6) && b(7);
+    workshopLeft = b(0);
+    workshopRight = b(3);
     phase = 1;
     phaseStart = now;
     advanceMs = 30;
     workshopDrive('F', baseSpeed);
     return;
-  } else if (w(2) && w(3) && w(4) && w(5)) {
+  } else if (w(1) && w(2)) {
     if (state == RUN_PATH) {
       if (pathIndex >= shortLength) {
         stop(PATH_READY);
@@ -507,7 +517,7 @@ void handle(char * buf, Stream & origin) {
     configPacket();
   } else if (!strcmp_P(cmd, PSTR("GET_SENSORS"))) {
     link -> print(F("SENSOR"));
-    for (uint8_t i = 0; i < 8; i++) {
+    for (uint8_t i = 0; i < 4; i++) {
       link -> print(',');
       link -> print(raw[i]);
     }
@@ -520,9 +530,9 @@ void handle(char * buf, Stream & origin) {
     link -> println(shortPath);
   } else if (!strcmp_P(cmd, PSTR("GET_CAL"))) {
     link -> print(F("CAL"));
-    for (uint8_t i = 0; i < 16; i++) {
+    for (uint8_t i = 0; i < 8; i++) {
       link -> print(',');
-      link -> print(i < 8 ? low[i] : high[i - 8]);
+      link -> print(i < 4 ? low[i] : high[i - 4]);
     }
     link -> println();
   } else if (!strcmp_P(cmd, PSTR("START_SCAN"))) {
@@ -603,7 +613,7 @@ void handle(char * buf, Stream & origin) {
     else hz = v;
   } else if (!strcmp_P(cmd, PSTR("SET_CAL"))) {
     long index = number(a), lo = number(barg), hi = number(c);
-    if (index < 0 || index > 7 || lo < 0 || hi > 1023 || hi <= lo) ok = false;
+    if (index < 0 || index > 3 || lo < 0 || hi > 1023 || hi <= lo) ok = false;
     else {
       low[index] = lo;
       high[index] = hi;
@@ -612,13 +622,13 @@ void handle(char * buf, Stream & origin) {
     if (moving || mapExpected) ok = false;
     else {
       state = CALIBRATION;
-      for (uint8_t i = 0; i < 8; i++) {
+      for (uint8_t i = 0; i < 4; i++) {
         low[i] = 1023;
         high[i] = 0;
       }
     }
   } else if (!strcmp_P(cmd, PSTR("CAL_END"))) {
-    for (uint8_t i = 0; i < 8; i++)
+    for (uint8_t i = 0; i < 4; i++)
       if (high[i] <= low[i]) ok = false;
     if (ok) state = IDLE;
   } else if (!strcmp_P(cmd, PSTR("CLEAR_PATH"))) {
@@ -760,7 +770,7 @@ void telemetry() {
     switch (telemetryPart++ % 4) {
     case 0:
       link -> print(F("SENSOR"));
-      for (uint8_t i = 0; i < 8; i++) {
+      for (uint8_t i = 0; i < 4; i++) {
         link -> print(',');
         link -> print(raw[i]);
       }
@@ -768,7 +778,7 @@ void telemetry() {
       break;
     case 1:
       link -> print(F("NORM"));
-      for (uint8_t i = 0; i < 8; i++) {
+      for (uint8_t i = 0; i < 4; i++) {
         link -> print(',');
         link -> print(norm[i]);
       }
@@ -808,6 +818,12 @@ void telemetry() {
 }
 void setup() {
   Serial.begin(115200);
+  if (IR_LEFT != 0 || IR_CENTER_LEFT != 1 || IR_CENTER_RIGHT != 2 || IR_RIGHT != 3 ||
+      LEFT_PWM != 5 || LEFT_IN_A != 2 || LEFT_IN_B != 3 ||
+      RIGHT_PWM != 6 || RIGHT_IN_A != 4 || RIGHT_IN_B != 7) {
+    Serial.println(F("ERR,0,STUDENT_WIRING_INCOMPLETE"));
+    while (true) { delay(1000); }
+  }
   bluetooth.begin(9600);
   adc.begin(A0, A1, A2, A3);
   pinMode(PWM1, OUTPUT);
