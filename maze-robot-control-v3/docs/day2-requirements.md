@@ -2,9 +2,9 @@
 
 | Requested behavior | Version 3 implementation | Verification boundary |
 | --- | --- | --- |
-| Four IR sensors | Four sensor footprints and calibration channels; MCP3008 CH0–CH3; position 0–3000, center 1500; four-value SENSOR/NORM packets | Physical optics and spacing require hardware calibration. |
+| Five IR sensors | Five sensor footprints and calibration channels; MCP3008 CH0–CH4; position 0–4000, center 2000; five-value SENSOR/NORM packets | Physical optics and spacing require hardware calibration. |
 | Mystical wizard theme | Arcane Robot Academy, amethyst/gold panels, spellbook source editor and wiring runes | Desktop and mobile browser QA. |
-| Select sensor and motor pins | Ten selectors update C++ pin constants; native checks gate motion and certification | Sketch uses the selected constants; starter refuses incorrect assignments. |
+| Select sensor and motor pins | Eleven selectors update C++ pin constants; native checks gate motion and certification | Sketch uses the selected constants; starter refuses incorrect assignments. |
 | Fill-in-the-blank path reduction | Six blanks in studentReduce; all nine rules assessed; same function drives simulation and firmware reduction | Wrong answers change replay; incomplete answers stop it. |
 | Star goal | Golden SVG star in workshop/dashboard/discovery maps and star label on printable field | Black finish patch retained for physical IR detection. |
 | Continue Day 1, total 180 minutes | App agenda and day2-workshop.md; 15+25+20+45+15+50+10 = 180 | Instructor delivers the timed session. |

@@ -3,6 +3,7 @@
 // IR values are MCP3008 channel numbers; motor values are Uno digital pins.
 const int IR_LEFT = -1;
 const int IR_CENTER_LEFT = -1;
+const int IR_CENTER = -1;
 const int IR_CENTER_RIGHT = -1;
 const int IR_RIGHT = -1;
 const int LEFT_PWM = -1;

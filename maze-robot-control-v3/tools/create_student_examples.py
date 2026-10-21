@@ -27,7 +27,7 @@ cases = [
     ('06_missing_right_logic', 'Right-only branch case unfinished', answer.replace("  if (right) return 'R';", "  // TODO choose right when left and straight are unavailable")),
     ('07_wrong_priority', 'Incorrect: straight checked before left', answer.replace("  if (left) return 'L';\n  if (straight) return 'F';", "  if (straight) return 'F'; // BUG: this skips left when both exist\n  if (left) return 'L';")),
     ('08_wrong_left_motor', 'Incorrect: left pivot motor signs swapped', answer.replace("if (movement == 'L') return {-speed, speed};", "if (movement == 'L') return {speed, -speed}; // BUG: these signs pivot right")),
-    ('10_wrong_sensor_pin', 'Incorrect right IR channel', answer.replace('IR_RIGHT = 3;', 'IR_RIGHT = 7;')),
+    ('10_wrong_sensor_pin', 'Incorrect right IR channel', answer.replace('IR_RIGHT = 4;', 'IR_RIGHT = 7;')),
     ('11_wrong_reduction', 'Incorrect zero-angle reduction', answer.replace("if (net == 0) return 'F';", "if (net == 0) return 'R';")),
     ('09_syntax_error', 'Incomplete statement: missing semicolon', answer.replace("  if (left) return 'L';", "  if (left) return 'L' // TODO finish the statement with a semicolon")),
 ]

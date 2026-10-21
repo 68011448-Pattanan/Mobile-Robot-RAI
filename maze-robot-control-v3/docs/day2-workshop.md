@@ -2,7 +2,7 @@
 
 ## Before students arrive
 
-Keep the Day 1 robot, pin layout, four IR sensors, MCP3008 and PD line-following exercises. Each group needs its Uno robot, a data-capable USB cable, HC-05, motor driver, charged battery, Arduino IDE and a Windows computer with Docker Desktop/Python. Install Adafruit MCP3008 and BusIO before the session. Prepare the measured field and verify that your robot can physically track it using the instructor solution. Confirm wheel polarity, sensor ordering, line polarity, calibration, speed and turn timing on your actual hardware.
+Keep the Day 1 robot, pin layout, five IR sensors, MCP3008 and PD line-following exercises. Each group needs its Uno robot, a data-capable USB cable, HC-05, motor driver, charged battery, Arduino IDE and a Windows computer with Docker Desktop/Python. Install Adafruit MCP3008 and BusIO before the session. Prepare the measured field and verify that your robot can physically track it using the instructor solution. Confirm wheel polarity, sensor ordering, line polarity, calibration, speed and turn timing on your actual hardware.
 
 Start version 3 with `docker compose -p maze-robot-v3 up --build -d` and open localhost:3003. Distribute the blank `firmware/workshop_robot/workshop_robot.ino`; do not distribute the instructor answer initially. Keep one instructor-controlled result recorder for an unambiguous finish order. All groups must use the same field definition and initial heading.
 
@@ -10,7 +10,7 @@ Start version 3 with `docker compose -p maze-robot-v3 up --build -d` and open lo
 
 | Elapsed minutes | Duration | Topic and outcome |
 | --- | ---: | --- |
-| 0–15 | 15 | Day 1 review: identify wheel directions, four sensor signals, error and PD correction. |
+| 0–15 | 15 | Day 1 review: identify wheel directions, five sensor signals, error and PD correction. |
 | 15–40 | 25 | Bluetooth: explain Arduino UART, HC-05 Classic SPP, outgoing COM port and host bridge; read telemetry and send GET_STATUS/STOP. |
 | 40–60 | 20 | LSRB: work through all branch combinations, dead ends and cascading path reduction; distinguish learned routes from arbitrary-maze shortest paths. |
 | 60–105 | 45 | Simulation: select sensor and motor pins, complete the motor values and LSRB, and fill the reduction blanks in the `.ino`, compile, observe, debug and reach finish in learning and replay. |
@@ -21,7 +21,7 @@ Start version 3 with `docker compose -p maze-robot-v3 up --build -d` and open lo
 
 ## Wiring trial
 
-Select the MCP3008 channel for each of the four sensors, from CH0 on the left to CH3 on the right. Select all six motor driver pins using the wiring scroll. The dropdowns edit constants in the marked C++ block, and the exported sketch reads those constants. Compile to see feedback for each connection.
+Select the MCP3008 channel for each of the five sensors, from CH0 on the left to CH4 on the right. Select all six motor driver pins using the wiring scroll. The dropdowns edit constants in the marked C++ block, and the exported sketch reads those constants. Compile to see feedback for each connection.
 
 ## Motor trial
 

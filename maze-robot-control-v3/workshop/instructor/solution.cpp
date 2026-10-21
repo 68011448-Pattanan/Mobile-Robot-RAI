@@ -1,8 +1,9 @@
 // Instructor answer for the marked exercise block; do not distribute initially.
 const int IR_LEFT = 0;
 const int IR_CENTER_LEFT = 1;
-const int IR_CENTER_RIGHT = 2;
-const int IR_RIGHT = 3;
+const int IR_CENTER = 2;
+const int IR_CENTER_RIGHT = 3;
+const int IR_RIGHT = 4;
 const int LEFT_PWM = 5;
 const int LEFT_IN_A = 2;
 const int LEFT_IN_B = 3;

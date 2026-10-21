@@ -47,7 +47,7 @@ class MockRobot:
         elif cmd=='RESUME': self.mode=getattr(self,'previous','IDLE')
         elif cmd=='DRIVE': self.mode='MANUAL'
         elif cmd=='CLEAR_PATH': self.raw=self.path=''
-        elif cmd=='GET_CAL': result+=['CAL,'+','.join(['100']*4+['800']*4)]
+        elif cmd=='GET_CAL': result+=['CAL,'+','.join(['100']*5+['800']*5)]
         result=[f'ACK,{ident},{cmd}']+result+[f'STATUS,{self.mode},{self.index}']
         self.ids[ident]=result
         if len(self.ids)>16: self.ids.pop(next(iter(self.ids)))
@@ -62,7 +62,7 @@ class MockRobot:
         elif self.running_since and self.mode=='RUN_PATH':
             self.index=min(len(self.path),int(time.monotonic()-self.running_since))
             if self.index==len(self.path): self.mode='PATH_READY'; self.running_since=None
-        result+=['SENSOR,100,790,800,100','NORM,0,985,1000,0',f'CTRL,1500,0,0,0,0,0,{30 if self.mode in ("SCAN","RUN_PATH") else 0},{30 if self.mode in ("SCAN","RUN_PATH") else 0},0.01,0,0.08,{int((time.monotonic()-self.last)*1000)}',f'STATUS,{self.mode},{self.index}']
+        result+=['SENSOR,100,790,800,790,100','NORM,0,985,1000,985,0',f'CTRL,2000,0,0,0,0,0,{30 if self.mode in ("SCAN","RUN_PATH") else 0},{30 if self.mode in ("SCAN","RUN_PATH") else 0},0.01,0,0.08,{int((time.monotonic()-self.last)*1000)}',f'STATUS,{self.mode},{self.index}']
         return result
 
 async def connect(args):

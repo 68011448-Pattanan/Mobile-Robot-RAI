@@ -25,7 +25,7 @@ certificates = {}
 cache = {}
 compile_lock = asyncio.Lock()
 result_lock = asyncio.Lock()
-PIN_ASSIGNMENTS = dict(IR_LEFT=0, IR_CENTER_LEFT=1, IR_CENTER_RIGHT=2, IR_RIGHT=3,
+PIN_ASSIGNMENTS = dict(IR_LEFT=0, IR_CENTER_LEFT=1, IR_CENTER=2, IR_CENTER_RIGHT=3, IR_RIGHT=4,
                        LEFT_PWM=5, LEFT_IN_A=2, LEFT_IN_B=3, RIGHT_PWM=6, RIGHT_IN_A=4, RIGHT_IN_B=7)
 REDUCTIONS = dict(LBL='F', LBF='R', LBR='B', FBL='R', FBF='B', FBR='L', RBL='B', RBF='L', RBR='F')
 
@@ -84,7 +84,7 @@ struct MotorPair { int left; int right; };
 '''+f'#line {line} "workshop_robot.ino"\n'+code+'''
 #line 1 "workshop_runner.cpp"
 int main() {
-  std::cout << "P " << IR_LEFT << " " << IR_CENTER_LEFT << " " << IR_CENTER_RIGHT << " " << IR_RIGHT
+  std::cout << "P " << IR_LEFT << " " << IR_CENTER_LEFT << " " << IR_CENTER << " " << IR_CENTER_RIGHT << " " << IR_RIGHT
             << " " << LEFT_PWM << " " << LEFT_IN_A << " " << LEFT_IN_B
             << " " << RIGHT_PWM << " " << RIGHT_IN_A << " " << RIGHT_IN_B << "\\n";
   for (char first : {'L','F','R'})

@@ -1,4 +1,4 @@
-# Student examples โ€” four-sensor edition
+# Student examples โ€” five-sensor edition
 
 Each folder contains a complete `workshop_robot/workshop_robot.ino` and its marked exercise block in `exercises.cpp`. Load the `.ino` using **Load edited .ino** in Day 2 workshop, compile, and run the simulation. Open the C++ spellbook to inspect or edit motor values and LSRB. Pin dropdowns and path-reduction blanks stay synchronized with the same source.
 
@@ -16,10 +16,10 @@ The blank starter on disk remains unfinished. Loading an example does not overwr
 | 07_wrong_priority | Goes straight first, learning FF instead of LBLF; priority check fails. | No |
 | 08_wrong_left_motor | Left pivot signs are reversed; turn timeout. | No |
 | 09_syntax_error | Missing semicolon; compile diagnostic points into the .ino. | No |
-| 10_wrong_sensor_pin | Right sensor uses CH7 instead of CH3; wiring check prevents motion. | No |
+| 10_wrong_sensor_pin | Right sensor uses CH7 instead of CH4; wiring check prevents motion. | No |
 | 11_wrong_reduction | Returns R for a zero-angle triple; replay receives RF and fails. | No |
 
-Certification checks ten sensor/motor pin assignments, four motor movements at every speed 1โ€“100, all eight LSRB inputs, all nine reduction rules, successful learning and replay, and instructor field confirmation. Reaching this particular field's goal alone is insufficient.
+Certification checks eleven sensor/motor pin assignments, four motor movements at every speed 1โ€“100, all eight LSRB inputs, all nine reduction rules, successful learning and replay, and instructor field confirmation. Reaching this particular field's goal alone is insufficient.
 
 The complete exercise block is [00_complete/exercises.cpp](00_complete/exercises.cpp); the instructor answer is [../instructor/solution.cpp](../instructor/solution.cpp). Copy the entire exercise block, including pin constants and `studentReduce`, when replacing the starter block.
 

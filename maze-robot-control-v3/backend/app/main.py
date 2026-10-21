@@ -292,7 +292,7 @@ async def rec_get(ident:str,format:str='json'):
     if not p.exists(): raise HTTPException(404)
     frames=json.loads(p.read_text())
     if format=='csv':
-        output=io.StringIO(); keys=['timestamp','mode']+[f'sensor_{i}' for i in range(4)]+['position','error','kp','ki','kd','correction','leftMotor','rightMotor','pathIndex','lastIntersection','command']; writer=csv.DictWriter(output,keys); writer.writeheader()
+        output=io.StringIO(); keys=['timestamp','mode']+[f'sensor_{i}' for i in range(5)]+['position','error','kp','ki','kd','correction','leftMotor','rightMotor','pathIndex','lastIntersection','command']; writer=csv.DictWriter(output,keys); writer.writeheader()
         for f in frames:
             data=f['data']; s=data.get('state',{}); row={k:s.get(k,'') for k in keys}; row['timestamp']=f['timestamp']
             for i,v in enumerate(s.get('sensors',[])): row[f'sensor_{i}']=v

@@ -17,17 +17,17 @@ Open **http://localhost:3003**. The backend is at **http://127.0.0.1:8003**. The
 docker compose -p maze-robot-v3 down
 ```
 
-## Four-sensor wiring
+## Five-sensor wiring
 
-Use **four IR sensors**, ordered left to right: S0 / S1 / S2 / S3 → MCP3008 CH0 / CH1 / CH2 / CH3. The MCP3008 remains the ADC; its CLK / DOUT / DIN / CS connect to Uno A0 / A1 / A2 / A3. Left motor PWM / IN A / IN B → D5 / D2 / D3; right → D6 / D4 / D7. The exercise dropdowns write these assignments into the exported firmware. Incorrect or unfinished pin selections prevent simulation motion and certification; the Arduino starter also refuses to initialize its motor pins until the wiring exercise is correct.
+Use **five IR sensors**, ordered left to right: S0 / S1 / S2 / S3 / S4 → MCP3008 CH0 / CH1 / CH2 / CH3 / CH4. The MCP3008 remains the ADC; its CLK / DOUT / DIN / CS connect to Uno A0 / A1 / A2 / A3. Left motor PWM / IN A / IN B → D5 / D2 / D3; right → D6 / D4 / D7. The exercise dropdowns write these assignments into the exported firmware. Incorrect or unfinished pin selections prevent simulation motion and certification; the Arduino starter also refuses to initialize its motor pins until the wiring exercise is correct.
 
-Position now spans **0–3000**, centered at **1500**. SENSOR and NORM packets each carry four values; CAL carries four minima followed by four maxima. Old eight-sensor firmware is retained as historical reference and must not be used with this edition’s telemetry parser.
+Position now spans **0–4000**, centered at **2000**. SENSOR and NORM packets each carry five values; CAL carries five minima followed by five maxima. Old eight-sensor firmware is retained as historical reference and must not be used with this edition’s telemetry parser.
 
 ## Student workflow
 
 1. Review Day 1 wheel direction, sensors, calibration and PD line following. Follow the agenda in `docs/day2-workshop.md` or expand the agenda in the app.
 2. Read the Bluetooth lesson. Pair the HC-05 in Windows and identify its **outgoing** serial COM port. Keep Arduino Serial Monitor closed while the bridge owns the port.
-3. Open `firmware/workshop_robot/workshop_robot.ino` in Arduino IDE. Complete **only** the marked student exercise block: four IR channel assignments, six motor pin assignments, the left/right motor values for F/L/R/B, the LSRB decision function, and the path reduction blanks. The web editor can also edit this block and download the complete `.ino`.
+3. Open `firmware/workshop_robot/workshop_robot.ino` in Arduino IDE. Complete **only** the marked student exercise block: five IR channel assignments, six motor pin assignments, the left/right motor values for F/L/R/B, the LSRB decision function, and the path reduction blanks. The web editor can also edit this block and download the complete `.ino`.
 4. If you edit on disk, save in Arduino IDE and click **Reload saved .ino** in the app. The firmware directory is mounted into Docker, so rebuilding the image is unnecessary for exercise edits. If you edit in the web editor, **Download current sketch** saves your work; the browser does not silently overwrite the disk file.
 5. Compile the exercises, inspect your branch and motor checks, and run the student simulation. Use animation pause, step, speed and the scrubber to observe movement, sensor readings, motor commands and the junction timeline. Incorrect logic and incorrect motor signs affect behavior.
 6. Have the instructor confirm that the physical field matches the supplied layout and dimensions. Successful learning **and** reduced-path replay, all wiring/reduction/branch/motor checks, and field confirmation are required for a pass certificate. A field-confirmation change or student code edit clears the current browser pass.
@@ -42,12 +42,12 @@ python serial-bridge/serial_bridge.py --port COM6 --transport Bluetooth --baud 9
 python serial-bridge/serial_bridge.py --port COM5 --transport USB --baud 115200
 ```
 
-9. Place the robot at START facing East. Check motor direction with the wheels lifted; calibrate the four IR sensors using the Calibration tab. After instructor checks, arm physical motion and run the passed path, or test student LSRB learning on the real field. STOP and the local D8 stop button remain available. If the sketch is already flashed, a passed path can also be transferred over Bluetooth or USB with exact readback verification.
+9. Place the robot at START facing East. Check motor direction with the wheels lifted; calibrate the five IR sensors using the Calibration tab. After instructor checks, arm physical motion and run the passed path, or test student LSRB learning on the real field. STOP and the local D8 stop button remain available. If the sketch is already flashed, a passed path can also be transferred over Bluetooth or USB with exact readback verification.
 10. The instructor records the group name and confirms the observed physical finish. The first recorded physical finish wins. Results persist in `workshop/data/workshop-results.json`; simulation completion does not win the competition.
 
 ## What changing `.ino` does
 
-The app extracts the marked exercises from the actual student sketch, compiles them as C++, and executes them for all eight L/S/R branch combinations, motor speeds 1–100, ten pin assignments, and all nine dead-end reduction rules. The compiled student reduction function supplies the simulator and firmware optimizer. Their outputs drive the simulator's junction decisions and wheel commands. The Arduino calls those **same functions** from its supplied firmware scaffold. No second student TypeScript algorithm is required.
+The app extracts the marked exercises from the actual student sketch, compiles them as C++, and executes them for all eight L/S/R branch combinations, motor speeds 1–100, eleven pin assignments, and all nine dead-end reduction rules. The compiled student reduction function supplies the simulator and firmware optimizer. Their outputs drive the simulator's junction decisions and wheel commands. The Arduino calls those **same functions** from its supplied firmware scaffold. No second student TypeScript algorithm is required.
 
 This is a shared-function simulation adapter. It does not emulate the entire Uno, SoftwareSerial timing, arbitrary Arduino libraries, `setup()`/`loop()` edits, or the complete sketch instruction by instruction. The accepted exercise subset is integer expressions, supplied variable/function names and `if`/`else`/`return`. Compiler diagnostics point to `.ino` line numbers. Changes outside the exercise block are rejected; the exported path is the one allowed scaffold substitution.
 

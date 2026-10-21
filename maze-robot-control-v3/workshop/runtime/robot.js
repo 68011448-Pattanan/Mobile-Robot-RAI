@@ -8,7 +8,7 @@ exports.degree = degree;
 exports.makeMaze = makeMaze;
 exports.generated = generated;
 exports.graphTrace = graphTrace;
-const defaults = () => ({ mode: 'IDLE', sensors: Array(4).fill(100), normalized: Array(4).fill(0), position: 1500, error: 0, kp: .01, ki: 0, kd: .08, p: 0, i: 0, d: 0, correction: 0, leftMotor: 0, rightMotor: 0, rawPath: '', optimizedPath: '', pathIndex: 0, lastIntersection: '', runtime: 0, minimum: Array(4).fill(100), maximum: Array(4).fill(800), threshold: 450, controller: 'PD', telemetryHz: 5, background: 0 });
+const defaults = () => ({ mode: 'IDLE', sensors: Array(5).fill(100), normalized: Array(5).fill(0), position: 2000, error: 0, kp: .01, ki: 0, kd: .08, p: 0, i: 0, d: 0, correction: 0, leftMotor: 0, rightMotor: 0, rawPath: '', optimizedPath: '', pathIndex: 0, lastIntersection: '', runtime: 0, minimum: Array(5).fill(100), maximum: Array(5).fill(800), threshold: 450, controller: 'PD', telemetryHz: 5, background: 0 });
 exports.defaults = defaults;
 exports.angles = { L: -90, F: 0, R: 90, B: 180 };
 function optimize(path, reductions) { let result = ''; const steps = []; for (const char of path) {
@@ -97,11 +97,11 @@ class Simulator {
     lineAt(p) { let d = Infinity; for (const e of this.maze.graph.edges)
         for (let i = 1; i < e.points.length; i++)
             d = Math.min(d, pointSegment(p, e.points[i - 1], e.points[i])); return (0, exports.clamp)((this.maze.lineWidth / 2 + 2 - d) / 4, 0, 1); }
-    sense() { this.state.sensors = Array(4).fill(0); const { x, y, theta } = this.pose; const scale = this.maze.scale || 1; this.sensors = Array.from({ length: 4 }, (_, i) => { const lateral = (i - 1.5) * this.config.sensorSpacing / scale; return { x: x + Math.cos(theta) * this.config.sensorOffset / scale - Math.sin(theta) * lateral, y: y + Math.sin(theta) * this.config.sensorOffset / scale + Math.cos(theta) * lateral }; }); const norm = this.sensors.map((p, i) => { const light = this.lineAt(p); const raw = (0, exports.clamp)(Math.round(100 + 700 * (this.state.background ? 1 - light : light) + (Math.random() - .5) * this.config.noise), 0, 1023); this.state.sensors[i] = raw; const val = (0, exports.clamp)((raw - this.state.minimum[i]) * 1000 / Math.max(1, this.state.maximum[i] - this.state.minimum[i]), 0, 1000); return this.state.background ? 1000 - val : val; }); this.state.normalized = norm; let sum = 0, avg = 0; norm.forEach((v, i) => { if (v > 50) {
+    sense() { this.state.sensors = Array(5).fill(0); const { x, y, theta } = this.pose; const scale = this.maze.scale || 1; this.sensors = Array.from({ length: 5 }, (_, i) => { const lateral = (i - 2) * this.config.sensorSpacing / scale; return { x: x + Math.cos(theta) * this.config.sensorOffset / scale - Math.sin(theta) * lateral, y: y + Math.sin(theta) * this.config.sensorOffset / scale + Math.cos(theta) * lateral }; }); const norm = this.sensors.map((p, i) => { const light = this.lineAt(p); const raw = (0, exports.clamp)(Math.round(100 + 700 * (this.state.background ? 1 - light : light) + (Math.random() - .5) * this.config.noise), 0, 1023); this.state.sensors[i] = raw; const val = (0, exports.clamp)((raw - this.state.minimum[i]) * 1000 / Math.max(1, this.state.maximum[i] - this.state.minimum[i]), 0, 1000); return this.state.background ? 1000 - val : val; }); this.state.normalized = norm; let sum = 0, avg = 0; norm.forEach((v, i) => { if (v > 50) {
         sum += v;
         avg += v * i * 1000;
-    } }); this.state.position = norm.some(v => v > 200) ? avg / sum : this.lastPosition < 1500 ? 0 : 3000; if (norm.some(v => v > 200))
-        this.lastPosition = this.state.position; this.state.error = this.state.position - 1500; }
+    } }); this.state.position = norm.some(v => v > 200) ? avg / sum : this.lastPosition < 2000 ? 0 : 4000; if (norm.some(v => v > 200))
+        this.lastPosition = this.state.position; this.state.error = this.state.position - 2000; }
     start(mode) { this.reset(); if (this.workshopProfile?.checks?.pins && Object.values(this.workshopProfile.checks.pins).some(pass => !pass)) {
         this.state.mode = 'ERROR';
         this.log('Complete the sensor and motor pin assignments.');
@@ -240,8 +240,8 @@ class Simulator {
             if (this.phase === 'follow') {
                 const n = s.normalized;
                 const black = s.sensors.map(v => s.background ? v < s.threshold : v > s.threshold);
-                const side = black[0] || black[3];
-                const lost = black.slice(1, 3).every(v => !v);
+                const side = black[0] || black[4];
+                const lost = black.slice(1, 4).every(v => !v);
                 if (this.cooldown <= 0 && (side || lost)) {
                     this.phase = 'probe';
                     this.phaseDistance = 0;

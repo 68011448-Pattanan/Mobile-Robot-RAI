@@ -3,8 +3,9 @@
 const pins = [
   ['IR_LEFT','S0 · Left IR','sensor'],
   ['IR_CENTER_LEFT','S1 · Center-left IR','sensor'],
-  ['IR_CENTER_RIGHT','S2 · Center-right IR','sensor'],
-  ['IR_RIGHT','S3 · Right IR','sensor'],
+  ['IR_CENTER','S2 · Center IR','sensor'],
+  ['IR_CENTER_RIGHT','S3 · Center-right IR','sensor'],
+  ['IR_RIGHT','S4 · Right IR','sensor'],
   ['LEFT_PWM','Left motor · PWM','motor'],
   ['LEFT_IN_A','Left motor · IN A','motor'],
   ['LEFT_IN_B','Left motor · IN B','motor'],
@@ -36,11 +37,11 @@ export function WorkshopQuests({block,onChange,disabled,checks,reductions}:{
   const assigned=pins.filter(([name])=>pinValue(name)!=='-1').length;
   return <div className="quest-grid">
     <article className="quest-panel">
-      <div className="row end"><span className="eyebrow">TRIAL I · WIRING RUNES</span><span className="pill">{assigned}/10 selected</span></div>
+      <div className="row end"><span className="eyebrow">TRIAL I · WIRING RUNES</span><span className="pill">{assigned}/{pins.length} selected</span></div>
       <h3>Bind your sensors & motors</h3>
       <p className="muted">Match each signal to its connection. IR sensors use MCP3008 channel pins; motors use Arduino Uno digital pins.</p>
-      <div className="sensor-runes" aria-label="Four IR sensors ordered from left to right">{['S0','S1','S2','S3'].map((sensor,i)=><div key={sensor}><span aria-hidden="true">◈</span><strong>{sensor}</strong><small>{['Left','Center L','Center R','Right'][i]}</small></div>)}</div>
-      <details><summary>Open the wiring scroll</summary><p className="muted">From left to right: S0 → CH0, S1 → CH1, S2 → CH2, S3 → CH3. MCP3008 CLK / DOUT / DIN / CS → Uno A0 / A1 / A2 / A3.</p><p className="muted">Left motor PWM / IN A / IN B → D5 / D2 / D3. Right motor PWM / IN A / IN B → D6 / D4 / D7. D8 is the stop button; D9 / D10 are Bluetooth.</p></details>
+      <div className="sensor-runes" aria-label="Five IR sensors ordered from left to right">{['S0','S1','S2','S3','S4'].map((sensor,i)=><div key={sensor}><span aria-hidden="true">◈</span><strong>{sensor}</strong><small>{['Left','Center L','Center','Center R','Right'][i]}</small></div>)}</div>
+      <details><summary>Open the wiring scroll</summary><p className="muted">From left to right: S0 → CH0, S1 → CH1, S2 → CH2, S3 → CH3, S4 → CH4. MCP3008 CLK / DOUT / DIN / CS → Uno A0 / A1 / A2 / A3.</p><p className="muted">Left motor PWM / IN A / IN B → D5 / D2 / D3. Right motor PWM / IN A / IN B → D6 / D4 / D7. D8 is the stop button; D9 / D10 are Bluetooth.</p></details>
       <div className="pin-fields">{pins.map(([name,label,kind])=>{
         const exists=new RegExp(`const int ${name} = -?\\d+;`).test(block);
         return <label className={'field '+(checks?(checks.pins[name]?'quest-correct':'quest-incorrect'):'')} key={name}>{label}

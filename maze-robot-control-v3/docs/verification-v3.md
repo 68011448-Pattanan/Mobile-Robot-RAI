@@ -1,3 +1,17 @@
+# Five-sensor update — 2026-10-20
+
+- Version 3 now uses five IR sensors, ordered S0–S4 on MCP3008 CH0–CH4. The new middle sensor is `IR_CENTER` on CH2; center-right/right move to CH3/CH4. All eleven sensor/motor selections are assessed and exported into the same Arduino sketch.
+- Firmware, browser/shared simulator, calibration, CSV export and mock serial transport use five channels. SENSOR/NORM carry five values and CAL carries five minima plus five maxima. Position spans 0–4000 with center 2000. Junction, line-loss, turn reacquisition and finish signatures include the fifth sensor.
+- **90 backend tests pass**. The deterministic simulator still learns `LBLF`, reduces to `FF`, and completes replay; sensor geometry is checked at five symmetric footprints. All twelve student examples and the independent mock-bridge integration pass.
+- TypeScript and the production build pass. Browser QA completes all eleven wiring selections, compiles/exports a passing sketch, verifies incorrect-answer gating, checks five dashboard channels, and verifies the mobile layout. The wizard theme and star goal remain intact.
+- Arduino Uno compilation passes: completed sketch **21,558 bytes flash / 1,088 bytes SRAM**; exported `FF` replay sketch **21,590 bytes flash / 1,090 bytes SRAM**. The actual browser-downloaded sketch compiles too. No hardware was flashed or physical scoreboard entry recorded.
+
+Re-export and flash the five-sensor workshop sketch before connecting hardware to this updated telemetry contract. Physical calibration and field behavior remain hardware checks.
+
+The reports below record earlier sensor configurations and remain as historical verification.
+
+---
+
 # Four-sensor wizard academy update — 2026-10-18
 
 - TypeScript check and production Next.js build pass.

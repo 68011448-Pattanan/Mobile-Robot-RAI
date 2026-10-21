@@ -51,7 +51,7 @@ def test_native_compilation_and_simulation():
     assert run['raw'] == 'LBLF' and run['path'] == 'FF'
     assert {f['stage'] for f in run['frames']} == {'Learning', 'Replay'}
     assert any(f['state']['leftMotor'] < 0 for f in run['frames'])
-    assert all(len(f['state']['sensors']) == len(f['state']['normalized']) == 4 for f in run['frames'])
+    assert all(len(f['state']['sensors']) == len(f['state']['normalized']) == 5 for f in run['frames'])
     wrong_order = completed().replace("if (left) return 'L';\n  if (straight) return 'F';", "if (straight) return 'F';\n  if (left) return 'L';")
     wrong = w.compile_sketch(wrong_order)
     assert not wrong['checks']['lsrb']

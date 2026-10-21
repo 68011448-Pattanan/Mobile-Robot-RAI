@@ -1,6 +1,6 @@
-# Version 3 four-sensor update
+# Version 3 five-sensor update
 
-The workshop firmware emits four SENSOR values (S0–S3, left to right), four NORM values, and eight CAL values (four minima, then four maxima). Line position is 0–3000 with center 1500. Calibration channel indices are 0–3. The preserved reference sketches use the historical eight-sensor contract; upload the passed workshop sketch for this app.
+The workshop firmware emits five SENSOR values (S0–S4, left to right), five NORM values, and ten CAL values (five minima, then five maxima). Line position is 0–4000 with center 2000. Calibration channel indices are 0–4. The preserved reference sketches use the historical eight-sensor contract; upload the passed workshop sketch for this app.
 
 # Serial protocol v1
 
@@ -16,9 +16,9 @@ ASCII newline-terminated packets. USB115200, HC-05 data mode9600. Firmware comma
 | --- | --- |
 | PING | PONG and ACK |
 | GET_STATUS | HELLO, STATUS, both paths, CONFIG |
-| GET_SENSORS | Eight raw ADC readings |
+| GET_SENSORS | Five raw ADC readings |
 | GET_PATH / GET_SHORT_PATH | Raw / committed replay path |
-| GET_CAL | Eight Min values, then eight Max values |
+| GET_CAL | Five Min values, then five Max values |
 | START_SCAN | Clear raw path; enter SCAN from a nonmoving state |
 | START_RUN | Require committed nonempty path; reset path index |
 | STOP / RESET | Motors zero; STOPPED / IDLE |
@@ -30,7 +30,7 @@ ASCII newline-terminated packets. USB115200, HC-05 data mode9600. Firmware comma
 | SET_THRESHOLD | Integer rawADC0..1023 |
 | SET_BACKGROUND | 0=highADCline,1=lowADCline |
 | SET_TELEMETRY | USB5/10/20; Bluetooth5only |
-| SET_CAL | index,min,max; index0..7;0≤min<max≤1023 |
+| SET_CAL | index,min,max; index0..4;0≤min<max≤1023 |
 | CAL_START / CAL_END | Sweep sensors manually over light/dark; collect extrema; validate spans |
 | CLEAR_PATH | Clear raw/replay memory while stopped |
 | PATH_BEGIN | Expected length1..100; clear staging buffer |
@@ -45,12 +45,12 @@ ASCII newline-terminated packets. USB115200, HC-05 data mode9600. Firmware comma
 | HELLO | firmwareName,protocolVersion |
 | ACK | commandID,commandName |
 | ERR | commandID,reason; firmware currently INVALID_OR_BUSY / BUSY_OTHER_TRANSPORT |
-| SENSOR | raw0..raw7,0..1023 |
-| NORM | normalized0..normalized7,0..1000 |
+| SENSOR | raw0..raw4,0..1023 |
+| NORM | normalized0..normalized4,0..1000 |
 | CTRL | position,error,P,I,D,correction,leftMotor,rightMotor,kp,ki,kd,runtimeMilliseconds |
 | STATUS | mode,pathIndex,statusSequence (16-bit wrapping; legacy2-field packet also accepted) |
 | CONFIG | controllerIndex,baseSpeed,threshold,background,telemetryHz |
-| CAL | min0..min7,max0..max7 |
+| CAL | min0..min4,max0..max4 |
 | EVENT | eventName[,direction] — JUNCTION,FINISH,TURN_TIMEOUT,PATH_OVERFLOW,PATH_MISMATCH,LINK_TIMEOUT,MANUAL_TIMEOUT,BUTTON_STOP |
 | PATH_RAW / PATH_SHORT | zero to100 L/F/R/B symbols |
 | PATH_STORED | committed length |
