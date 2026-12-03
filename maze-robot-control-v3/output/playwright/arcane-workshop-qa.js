@@ -16,9 +16,9 @@ async page => {
   const editor = page.getByRole('textbox',{name:'Student Arduino exercises',exact:true});
   let source = await editor.inputValue();
   for (const [turn,pair] of Object.entries({F:'speed, speed',L:'-speed, speed',R:'speed, -speed',B:'speed, -speed'})) {
-    source = source.replace(`movement == '${turn}') return {0, 0}`, `movement == '${turn}') return {${pair}}`);
+    source = source.replace(`movement == '${turn}') {\n    return {0, 0}`, `movement == '${turn}') {\n    return {${pair}}`);
   }
-  source = source.replace("  // TODO LSRB: inspect available branches in the correct order.\n  return '?';", "  if (left) return 'L';\n  if (straight) return 'F';\n  if (right) return 'R';\n  return 'B';");
+  source = source.replace("  // TODO LSRB: inspect available branches in the correct order.\n  return '?';", "  if (left) {\n    return 'L';\n  } else if (straight) {\n    return 'F';\n  } else if (right) {\n    return 'R';\n  } else {\n    return 'B';\n  }");
   await editor.fill(source);
   if (!source.includes('const int IR_CENTER = 2;') || !source.includes('const int IR_RIGHT = 4;') || !source.includes('const int fullTurn = 360;')) throw Error('Guided answers did not update the C++ source');
   await page.getByRole('button',{name:'Compile exercises',exact:true}).click();

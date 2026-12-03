@@ -1,4 +1,9 @@
 ﻿# Mobile-Robot-RAI
+
+## Version 4
+
+The Day 2 workshop and dashboard use the traced RAI competition maze. The robot runs the exported route on battery power using its D8 button. See the [Version 4 setup and workshop guide](maze-robot-control-v4/README.md).
+
 # Maze Robot Control — Version 3 Day 2 Workshop
 
 A separate edition of the existing robot control project for the requested 180-minute Day 2 workshop. Open the **Day 2 workshop** page to complete Arduino motor values and LSRB logic, observe the simulation, export a successful path into the Arduino sketch, and compete on the same physical field.

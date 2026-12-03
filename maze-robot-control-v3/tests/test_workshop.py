@@ -30,9 +30,9 @@ def test_scaffold_and_subset():
     with pytest.raises(ValueError, match='scaffold'):
         w.exercise(completed().replace('baseSpeed = 30', 'baseSpeed = 99'))
     with pytest.raises(ValueError, match='workshop subset'):
-        w.exercise(completed().replace("if (left) return 'L';", 'system(0);'))
+        w.exercise(completed().replace("return 'L';", 'system(0);', 1))
     with pytest.raises(ValueError):
-        w.exercise(completed().replace("if (left) return 'L';", '#include <fstream>'))
+        w.exercise(completed().replace("return 'L';", '#include <fstream>', 1))
 
 
 def test_native_compilation_and_simulation():
@@ -52,11 +52,11 @@ def test_native_compilation_and_simulation():
     assert {f['stage'] for f in run['frames']} == {'Learning', 'Replay'}
     assert any(f['state']['leftMotor'] < 0 for f in run['frames'])
     assert all(len(f['state']['sensors']) == len(f['state']['normalized']) == 5 for f in run['frames'])
-    wrong_order = completed().replace("if (left) return 'L';\n  if (straight) return 'F';", "if (straight) return 'F';\n  if (left) return 'L';")
+    wrong_order = completed().replace("if (left) {\n    return 'L';\n  } else if (straight) {\n    return 'F';", "if (straight) {\n    return 'F';\n  } else if (left) {\n    return 'L';")
     wrong = w.compile_sketch(wrong_order)
     assert not wrong['checks']['lsrb']
     assert w.simulate(wrong, maze)['raw'] != run['raw']
-    wrong_motor = completed().replace("movement == 'L') return {-speed, speed}", "movement == 'L') return {speed, -speed}")
+    wrong_motor = completed().replace("movement == 'L') {\n    return {-speed, speed}", "movement == 'L') {\n    return {speed, -speed}")
     incorrect = w.compile_sketch(wrong_motor)
     assert not incorrect['checks']['motors']['L']
     assert not w.simulate(incorrect, maze)['passed']
@@ -81,12 +81,12 @@ def test_student_reduction_controls_replay():
     maze = json.loads((w.ASSETS / 'field.json').read_text(encoding='utf-8'))
     # LBL is actually used by the supplied field. A wrong student answer must
     # change the route, rather than silently use the reference optimizer.
-    source = completed().replace("if (net == 0) return 'F';", "if (net == 0) return 'R';")
+    source = completed().replace("if (net == 0) {\n    return 'F';", "if (net == 0) {\n    return 'R';")
     wrong = w.compile_sketch(source)
     assert not wrong['checks']['reduction']
     run = w.simulate(wrong, maze)
     assert run['path'] == 'RF' and not run['passed']
-    unfinished = completed().replace("if (net == 0) return 'F';", "if (net == 0) return '?';")
+    unfinished = completed().replace("if (net == 0) {\n    return 'F';", "if (net == 0) {\n    return '?';")
     assert not w.simulate(w.compile_sketch(unfinished), maze)['passed']
 
 
@@ -119,7 +119,7 @@ def test_certificate_export_transfer_and_winner(monkeypatch):
             assert not denied['passed'] and denied['certificate'] is None
             # An unused wrong rule still prevents certification, even if the
             # example field's learning and replay happen to succeed.
-            wrong_rule = completed().replace("if (net == 90) return 'R';", "if (net == 90) return 'F';")
+            wrong_rule = completed().replace("if (net == 90) {\n    return 'R';", "if (net == 90) {\n    return 'F';")
             denied = client.post('/workshop/simulate', json={'source': wrong_rule, 'fieldConfirmed': True}).json()
             assert not denied['passed'] and denied['certificate'] is None
             assert 'path reduction' in denied['reason']

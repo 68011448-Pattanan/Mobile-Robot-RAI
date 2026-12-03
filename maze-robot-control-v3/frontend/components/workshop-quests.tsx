@@ -1,4 +1,5 @@
 'use client';
+import React from 'react';
 
 const pins = [
   ['IR_LEFT','S0 · Left IR','sensor'],
@@ -60,7 +61,11 @@ export function WorkshopQuests({block,onChange,disabled,checks,reductions}:{
       <div className="code reduction-code"><span className="code-comment">// Fill the missing parts of studentReduce()</span><br/>
         {blanks.slice(0,2).map(([name,label,options])=><div key={name}><span>const int {name==='BACK_ANGLE'?'backAngle':'fullTurn'} = </span><select aria-label={label} disabled={disabled||!blankLine(name)} value={['0','1',undefined].includes(blankValue(name))?'':blankValue(name)} onChange={e=>fillBlank(name,e.target.value)}><option value="" disabled>____</option>{[...options].sort((a,b)=>Number(a)-Number(b)).map(v=><option key={v} value={v}>{v}</option>)}</select>;</div>)}
         <div className="formula">net = (firstAngle + backAngle + lastAngle) % fullTurn;</div>
-        {blanks.slice(2).map(([name,label,options])=><div key={name}><span>{name==='TURN_270'?'else':`if (net == ${name.slice(5)})`} return </span><select aria-label={label} disabled={disabled||!blankLine(name)} value={blankValue(name)==='?'?'':blankValue(name)??''} onChange={e=>fillBlank(name,e.target.value)}><option value="" disabled>____</option>{[...options].sort().map(v=><option key={v} value={v}>{v}</option>)}</select>;</div>)}
+        {blanks.slice(2).map(([name,label,options],index)=><React.Fragment key={name}>
+          <div>{index>0?'} ':''}{name==='TURN_270'?'else':`${index>0?'else ':''}if (net == ${name.slice(5)})`}{' {'}</div>
+          <div style={{paddingLeft:16}}>return <select aria-label={label} disabled={disabled||!blankLine(name)} value={blankValue(name)==='?'?'':blankValue(name)??''} onChange={e=>fillBlank(name,e.target.value)}><option value="" disabled>____</option>{[...options].sort().map(v=><option key={v} value={v}>{v}</option>)}</select>;</div>
+        </React.Fragment>)}
+        <div>{'}'}</div>
       </div>
       <p className="small">Your choices update the C++ sketch. The simulator and Arduino both use your reduction function.</p>
       {checks&&<div className={'notice '+(checks.reduction?'success':'')}>{checks.reduction?'✓ All nine reduction rules passed':'↻ Reduction needs work. Review the angles and try again.'}</div>}

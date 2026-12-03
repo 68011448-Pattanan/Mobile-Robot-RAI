@@ -1,0 +1,15 @@
+frontend/node_modules/
+frontend/.next/
+frontend/*.tsbuildinfo
+**/__pycache__/
+.pytest_cache/
+tests/.compiled/
+tests/uno-*/
+tests/arduino-solution/
+workshop/data/*
+!workshop/data/.gitkeep
+.env
+output/playwright/uno-export-build/
+.playwright-cli/
+recordings/*.json
+paths/*.txt

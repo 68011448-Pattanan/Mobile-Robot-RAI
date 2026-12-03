@@ -1,0 +1,194 @@
+[
+  {
+    "case": "00_complete",
+    "compiled": true,
+    "lsrbChecks": true,
+    "motorChecks": {
+      "F": true,
+      "L": true,
+      "R": true,
+      "B": true
+    },
+    "learningFinished": true,
+    "replayFinished": true,
+    "raw": "LLRRLLBLFLLBRFBLLLRRLLBLLBRFRLLFLFBLLFL",
+    "reduced": "LLRRLFRRLRLFL",
+    "reason": "Complete: instructor field confirmation.",
+    "eligibleWithFieldConfirmation": true
+  },
+  {
+    "case": "01_blank",
+    "compiled": true,
+    "lsrbChecks": false,
+    "motorChecks": {
+      "F": false,
+      "L": false,
+      "R": false,
+      "B": false
+    },
+    "learningFinished": false,
+    "replayFinished": false,
+    "raw": "",
+    "reduced": "",
+    "reason": "Complete: sensor / motor pin assignments, path reduction blanks, LSRB priority, motor values, instructor field confirmation.",
+    "eligibleWithFieldConfirmation": false
+  },
+  {
+    "case": "02_motors_only",
+    "compiled": true,
+    "lsrbChecks": false,
+    "motorChecks": {
+      "F": true,
+      "L": true,
+      "R": true,
+      "B": true
+    },
+    "learningFinished": false,
+    "replayFinished": false,
+    "raw": "",
+    "reduced": "",
+    "reason": "Complete: path reduction blanks, LSRB priority, instructor field confirmation.",
+    "eligibleWithFieldConfirmation": false
+  },
+  {
+    "case": "03_lsrb_only",
+    "compiled": true,
+    "lsrbChecks": true,
+    "motorChecks": {
+      "F": false,
+      "L": false,
+      "R": false,
+      "B": false
+    },
+    "learningFinished": false,
+    "replayFinished": false,
+    "raw": "",
+    "reduced": "",
+    "reason": "Complete: sensor / motor pin assignments, motor values, instructor field confirmation.",
+    "eligibleWithFieldConfirmation": false
+  },
+  {
+    "case": "04_missing_left_motor",
+    "compiled": true,
+    "lsrbChecks": true,
+    "motorChecks": {
+      "F": true,
+      "L": false,
+      "R": true,
+      "B": true
+    },
+    "learningFinished": false,
+    "replayFinished": false,
+    "raw": "L",
+    "reduced": "",
+    "reason": "Complete: motor values, instructor field confirmation.",
+    "eligibleWithFieldConfirmation": false
+  },
+  {
+    "case": "05_missing_back_logic",
+    "compiled": true,
+    "lsrbChecks": false,
+    "motorChecks": {
+      "F": true,
+      "L": true,
+      "R": true,
+      "B": true
+    },
+    "learningFinished": false,
+    "replayFinished": false,
+    "raw": "LLRRLL",
+    "reduced": "",
+    "reason": "Complete: LSRB priority, instructor field confirmation.",
+    "eligibleWithFieldConfirmation": false
+  },
+  {
+    "case": "06_missing_right_logic",
+    "compiled": true,
+    "lsrbChecks": false,
+    "motorChecks": {
+      "F": true,
+      "L": true,
+      "R": true,
+      "B": true
+    },
+    "learningFinished": false,
+    "replayFinished": false,
+    "raw": "LLBFLBFLBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "reduced": "",
+    "reason": "Complete: LSRB priority, instructor field confirmation.",
+    "eligibleWithFieldConfirmation": false
+  },
+  {
+    "case": "07_wrong_priority",
+    "compiled": true,
+    "lsrbChecks": false,
+    "motorChecks": {
+      "F": true,
+      "L": true,
+      "R": true,
+      "B": true
+    },
+    "learningFinished": false,
+    "replayFinished": false,
+    "raw": "LLRRLFFLLBRFBFLBRFBFLBRFBFLBRFBFLBRFBFLBRFBFLBRFBFLBRFBFLBRFBFLBRFBFLBRFBFLBRFBFLBRFBFLBRFBFLBRFBFLB",
+    "reduced": "",
+    "reason": "Complete: LSRB priority, instructor field confirmation.",
+    "eligibleWithFieldConfirmation": false
+  },
+  {
+    "case": "08_wrong_left_motor",
+    "compiled": true,
+    "lsrbChecks": true,
+    "motorChecks": {
+      "F": true,
+      "L": false,
+      "R": true,
+      "B": true
+    },
+    "learningFinished": false,
+    "replayFinished": false,
+    "raw": "L",
+    "reduced": "",
+    "reason": "Complete: motor values, instructor field confirmation.",
+    "eligibleWithFieldConfirmation": false
+  },
+  {
+    "case": "09_syntax_error",
+    "compiled": false,
+    "diagnostic": "workshop_robot.ino: In function \u2018char studentChoose(bool, bool, bool)\u2019:\nworkshop_robot.ino:44:15: error: expected \u2018;\u2019 before \u2018}\u2019 token\n"
+  },
+  {
+    "case": "10_wrong_sensor_pin",
+    "compiled": true,
+    "lsrbChecks": true,
+    "motorChecks": {
+      "F": true,
+      "L": true,
+      "R": true,
+      "B": true
+    },
+    "learningFinished": false,
+    "replayFinished": false,
+    "raw": "",
+    "reduced": "",
+    "reason": "Complete: sensor / motor pin assignments, instructor field confirmation.",
+    "eligibleWithFieldConfirmation": false
+  },
+  {
+    "case": "11_wrong_reduction",
+    "compiled": true,
+    "lsrbChecks": true,
+    "motorChecks": {
+      "F": true,
+      "L": true,
+      "R": true,
+      "B": true
+    },
+    "learningFinished": true,
+    "replayFinished": false,
+    "raw": "LLRRLLBLFLLBRFBLLLRRLLBLLBRFRLLFLFBLLFL",
+    "reduced": "LLRRLRRLRRLLRLLFLRLFL",
+    "reason": "Complete: path reduction blanks, instructor field confirmation.",
+    "eligibleWithFieldConfirmation": false
+  }
+]

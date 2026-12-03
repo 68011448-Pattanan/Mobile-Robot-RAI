@@ -34,29 +34,59 @@ const int RIGHT_IN_B = -1;
 // F: forward; L: left pivot; R: right pivot; B: clockwise U-turn.
 // Use speed and -speed. The return value is {left wheel, right wheel}.
 MotorPair studentMotors(char movement, int speed) {
-  if (movement == 'F') return {0, 0}; // TODO motor values
-  if (movement == 'L') return {0, 0}; // TODO motor values
-  if (movement == 'R') return {0, 0}; // TODO motor values
-  if (movement == 'B') return {0, 0}; // TODO motor values
-  return {0, 0};
+  if (movement == 'F') {
+    return {0, 0}; // TODO motor values
+  } else if (movement == 'L') {
+    return {0, 0}; // TODO motor values
+  } else if (movement == 'R') {
+    return {0, 0}; // TODO motor values
+  } else if (movement == 'B') {
+    return {0, 0}; // TODO motor values
+  } else {
+    return {0, 0};
+  }
 }
 
 char studentChoose(bool left, bool straight, bool right) {
-  if (left) return 'L';
-  if (straight) return 'F';
-  if (right) return 'R';
-  return 'B';
+  if (left) {
+    return 'L';
+  } else if (straight) {
+    return 'F';
+  } else if (right) {
+    return 'R';
+  } else {
+    return 'B';
+  }
 }
 char studentReduce(char first, char last) {
-  const int firstAngle = first == 'L' ? 270 : first == 'R' ? 90 : 0;
-  const int lastAngle = last == 'L' ? 270 : last == 'R' ? 90 : 0;
+  int firstAngle;
+  if (first == 'L') {
+    firstAngle = 270;
+  } else if (first == 'R') {
+    firstAngle = 90;
+  } else {
+    firstAngle = 0;
+  }
+  int lastAngle;
+  if (last == 'L') {
+    lastAngle = 270;
+  } else if (last == 'R') {
+    lastAngle = 90;
+  } else {
+    lastAngle = 0;
+  }
   const int backAngle = 180; // BLANK_BACK_ANGLE
   const int fullTurn = 360; // BLANK_FULL_TURN
   const int net = (firstAngle + backAngle + lastAngle) % fullTurn;
-  if (net == 0) return 'F'; // BLANK_TURN_0
-  if (net == 90) return 'R'; // BLANK_TURN_90
-  if (net == 180) return 'B'; // BLANK_TURN_180
-  return 'L'; // BLANK_TURN_270
+  if (net == 0) {
+    return 'F'; // BLANK_TURN_0
+  } else if (net == 90) {
+    return 'R'; // BLANK_TURN_90
+  } else if (net == 180) {
+    return 'B'; // BLANK_TURN_180
+  } else {
+    return 'L'; // BLANK_TURN_270
+  }
 }
 // END STUDENT EXERCISES
 

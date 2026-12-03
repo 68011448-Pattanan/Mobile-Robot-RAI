@@ -155,7 +155,7 @@
   {
     "case": "09_syntax_error",
     "compiled": false,
-    "diagnostic": "workshop_robot.ino:38:23: error: expected ';' after return statement\n   38 |   if (left) return 'L' // TODO finish the statement with a semicolon\n      |                       ^\n      |                       ;\nworkshop_robot.ino:37:36: warning: unused parameter 'straight' [-Wunused-parameter]\n   37 | char studentChoose(bool left, bool straight, bool right) {\n      |                                    ^\n1 warning and 1 error generated.\n"
+    "diagnostic": "workshop_robot.ino: In function \u2018char studentChoose(bool, bool, bool)\u2019:\nworkshop_robot.ino:45:15: error: expected \u2018;\u2019 before \u2018}\u2019 token\n"
   },
   {
     "case": "10_wrong_sensor_pin",
